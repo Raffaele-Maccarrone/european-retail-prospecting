@@ -29,7 +29,7 @@ def client(client):
 @pytest.fixture
 def data():
     return dict(
-        name="Loja Luz",
+        name="Store Luz",
         country="IT",
         region="Crotone",
         city="Cotronei",
@@ -83,8 +83,8 @@ def test_original_constraint(data):
 
 
 def test_duplicate_rules(data):
-    b = {**data, "name": "  LOJA   luz  ", "website": "https://www.example.org/"}
-    assert set(duplicates.reasons(data, b)) == {"mesmo nome", "mesmo site", "mesmo e-mail"}
+    b = {**data, "name": "  STORE   luz  ", "website": "https://www.example.org/"}
+    assert set(duplicates.reasons(data, b)) == {"same name", "same website", "same email"}
     assert duplicates.reasons(data, {**b, "city": "Roma"}) == []
     assert duplicates.reasons(data, {**b, "country": "PT"}) == []
     assert duplicates.reasons({**data, "city": ""}, {**b, "city": ""}) == []
@@ -110,8 +110,8 @@ def test_discard_and_restore(client, candidate):
     client.post(f"/review/{candidate.pk}/action/", {"action": "discard"})
     candidate.refresh_from_db()
     assert candidate.state == "discarded"
-    assert b"Loja Luz" not in client.get("/review/").content
-    assert b"Loja Luz" in client.get("/discarded/").content
+    assert b"Store Luz" not in client.get("/review/").content
+    assert b"Store Luz" in client.get("/discarded/").content
     client.post(f"/review/{candidate.pk}/action/", {"action": "restore"})
     candidate.refresh_from_db()
     assert candidate.state == "pending"
@@ -135,7 +135,7 @@ def test_repeated_search_does_not_restore_discarded_or_overwrite_saved(data):
     assert Candidate.objects.get(external_id="node/1").state == "discarded"
     assert Candidate.objects.get(external_id="way/2").state == "accepted"
     saved.refresh_from_db()
-    assert saved.name == "Loja Luz"
+    assert saved.name == "Store Luz"
 
 
 def test_missing_contacts_and_empty_city_remain_reviewable(data):
@@ -189,10 +189,10 @@ def test_filter_defaults_and_excel(client, store, data):
     assert client.get("/stores/?email=1").context["page"].paginator.count == 1
     response = client.get("/stores/export/?email=1&status=new")
     wb = load_workbook(io.BytesIO(b"".join(response.streaming_content)))
-    assert wb["Lojas"].max_row == 2 and wb["Lojas"]["A2"].value == store.name
+    assert wb["Stores"].max_row == 2 and wb["Stores"]["A2"].value == store.name
     response = client.get("/stores/export/")
     wb = load_workbook(io.BytesIO(b"".join(response.streaming_content)))
-    cell = next(row[0] for row in wb["Lojas"] if row[0].value == "=1+1")
+    cell = next(row[0] for row in wb["Stores"] if row[0].value == "=1+1")
     assert cell.data_type == "s"
 
 
@@ -210,7 +210,7 @@ def test_template_updates_do_not_change_history(store):
     )
     template.body = "Ciao {{store_name}}"
     template.save()
-    assert messaging.generate(store, "it", "email")["body"] == "Ciao Loja Luz"
+    assert messaging.generate(store, "it", "email")["body"] == "Ciao Store Luz"
     log.refresh_from_db()
     assert log.body == before["body"]
     call_command("seed_templates")

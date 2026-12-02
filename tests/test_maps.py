@@ -25,7 +25,7 @@ def client():
 
 def data(**overrides):
     return {
-        "name": "Loja Teste",
+        "name": "Test store",
         "country": "IT",
         "city": "Roma",
         "categories": ["religion"],
@@ -119,7 +119,7 @@ def test_new_nearby_uses_area_and_radius_preserves_discarded(client):
             "id": i,
             "lat": 41.9 if i < 3 else 50,
             "lon": 12.5,
-            "tags": {"name": f"Loja {i}", "shop": "religion"},
+            "tags": {"name": f"Store {i}", "shop": "religion"},
         }
         for i in [1, 2, 3]
     ]
@@ -146,12 +146,12 @@ def test_new_nearby_uses_area_and_radius_preserves_discarded(client):
     assert Candidate.objects.get(external_id="node/2").state == "discarded"
     assert not Candidate.objects.filter(external_id="node/3").exists()
     assert SearchRun.objects.get().area_id == 0
-    assert SearchRun.objects.get().region == "Busca por proximidade"
+    assert SearchRun.objects.get().region == "Nearby search"
 
 
 def test_backfill_exact_ids_preserves_edited_data():
     store = Store.objects.create(
-        **data(name="Nome editado", source="osm", external_id="way/123", status="positive")
+        **data(name="Name editado", source="osm", external_id="way/123", status="positive")
     )
     c = Candidate.objects.create(
         external_id="way/123", data=data(name="Original"), state="accepted", store=store
@@ -164,7 +164,7 @@ def test_backfill_exact_ids_preserves_edited_data():
     store.refresh_from_db()
     c.refresh_from_db()
     assert store.latitude == 41.9 and c.data["longitude"] == 12.5
-    assert store.name == "Nome editado" and store.status == "positive"
+    assert store.name == "Name editado" and store.status == "positive"
     assert query.call_args.args[1]["osm_id"] == "123"
     assert query.call_args.args[1]["osm_type"] == "w"
     assert c.state == "accepted"
@@ -196,7 +196,7 @@ def test_upgrade_preserves_existing_stores():
     executor.migrate([("crm", "0001_initial")])
     old = executor.loader.project_state([("crm", "0001_initial")]).apps.get_model("crm", "Store")
     record = old.objects.create(
-        name="Loja antiga",
+        name="Store antiga",
         country="IT",
         city="Roma",
         contact_email="old@example.org",

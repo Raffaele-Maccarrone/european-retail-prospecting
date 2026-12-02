@@ -65,23 +65,23 @@ def test_status_errors_are_actionable_and_do_not_leak_key(code):
         with pytest.raises(api.SearchError) as exc:
             api.query("v2/places", {})
     assert "test-secret" not in str(exc.value)
-    assert any(x in str(exc.value).lower() for x in ["chave", "limite"])
+    assert any(x in str(exc.value).lower() for x in ["key", "quota"])
 
 
 def test_network_timeout_and_invalid_response(settings):
     with patch.object(api.requests, "get", side_effect=requests.Timeout("URL apiKey=secret")):
-        with pytest.raises(api.SearchError, match="demorou") as exc:
+        with pytest.raises(api.SearchError, match="timed out") as exc:
             api.query("v2/places", {})
         assert exc.value.__cause__ is None
     response = Mock(status_code=200)
     response.json.return_value = {"features": [None]}
     with patch.object(api.requests, "get", return_value=response):
-        with pytest.raises(api.SearchError, match="inválida"):
+        with pytest.raises(api.SearchError, match="Invalid"):
             api.query("v2/places", {})
     settings.GEOAPIFY_API_KEY = ""
     with (
         patch.object(api.requests, "get") as get,
-        pytest.raises(api.SearchError, match="Configure"),
+        pytest.raises(api.SearchError, match="Set GEOAPIFY"),
     ):
         api.query("v2/places", {})
     get.assert_not_called()
@@ -156,7 +156,7 @@ def test_pagination_country_filter_and_warning():
     assert query.call_args.args[1]["offset"] == 100
     with patch.object(api, "query", return_value=[feature(i) for i in range(100)]):
         result, warning = api.search_places("IT", ["toys"], "place:area")
-    assert len(result) == 100 and "parcial" in warning
+    assert len(result) == 100 and "Partial" in warning
 
 
 def test_mid_search_error_imports_nothing():
