@@ -27,7 +27,7 @@ TEXTS = {
 
 
 class Command(BaseCommand):
-    help = "Cria os oito modelos iniciais sem sobrescrever suas edições."
+    help = "Create eight starter templates without overwriting existing edits."
 
     def handle(self, *args, **kwargs):
         for language, (subject, email, copy) in TEXTS.items():
@@ -37,6 +37,4 @@ class Command(BaseCommand):
             MessageTemplate.objects.get_or_create(
                 language=language, channel="copy", defaults={"subject": "", "body": copy}
             )
-        self.stdout.write(
-            self.style.SUCCESS("Modelos disponíveis; edições existentes preservadas.")
-        )
+        self.stdout.write(self.style.SUCCESS("Templates ready; existing edits preserved."))

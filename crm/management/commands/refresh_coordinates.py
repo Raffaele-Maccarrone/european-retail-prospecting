@@ -10,9 +10,7 @@ from crm.services.geoapify import SearchError, query
 
 
 class Command(BaseCommand):
-    help = (
-        "Completa coordenadas ausentes de até 100 objetos OSM existentes, preservando outros dados."
-    )
+    help = "Fill missing coordinates for up to 100 existing OSM objects, preserving other fields."
 
     def handle(self, *args, **options):
         keys = set(
@@ -27,7 +25,7 @@ class Command(BaseCommand):
         )
         ids = sorted(k for k in keys if re.fullmatch(r"(node|way|relation)/[0-9]+", k))[:100]
         if not ids:
-            self.stdout.write("Nenhum identificador OSM pendente.")
+            self.stdout.write("No pending OSM identifiers.")
             return
         elements = []
         try:
@@ -61,6 +59,6 @@ class Command(BaseCommand):
             count += 1
         self.stdout.write(
             self.style.SUCCESS(
-                f"Coordenadas obtidas para {count} de {len(ids)} objetos consultados. Outros dados preservados."
+                f"Coordinates retrieved for {count} of {len(ids)} queried objects. Other fields preserved."
             )
         )
