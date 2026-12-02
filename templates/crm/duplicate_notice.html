@@ -1,1 +1,14 @@
-{% if duplicates %}<div class="alert warning"><strong>Possíveis duplicatas — confira antes de continuar</strong><ul>{% for duplicate in duplicates %}<li>{% if duplicate.store_id %}<a href="{% url 'store_detail' duplicate.store_id %}">{{ duplicate.label }}</a>{% else %}{{ duplicate.label }}{% endif %}: {{ duplicate.reason }}</li>{% endfor %}</ul><span>Registros não são unificados automaticamente. Compare os endereços para distinguir filiais.</span></div>{% endif %}
+{% if duplicates %}
+    <div class="alert warning">
+        <strong>Potential duplicates — review before continuing</strong>
+        <ul>
+            {% for duplicate in duplicates %}
+                <li>
+                    {% if duplicate.store_id %}
+                        <a href="{% url 'store_detail' duplicate.store_id %}">{{ duplicate.label }}</a>
+            {% else %}{{ duplicate.label }}{% endif %}: {{ duplicate.reason }}</li>
+        {% endfor %}
+    </ul>
+    <span>Records are never merged automatically. Compare addresses to distinguish branches.</span>
+    </div>
+{% endif %}

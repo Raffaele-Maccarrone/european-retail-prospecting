@@ -1,12 +1,37 @@
-<form method="get" class="filter-bar" id="filter-form"><input type="search"
-                                                              name="q"
-                                                              value="{{ request.GET.q }}"
-                                                              placeholder="Buscar nome ou cidade"
-                                                              aria-label="Buscar nome ou cidade"><select name="country" aria-label="País"><option value="">Todos os países</option>{% for value,label in countries %}<option value="{{ value }}"
-                                                                                                                                                                                                                             {% if request.GET.country == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% if statuses %}<select name="status" aria-label="Situação comercial"><option value="">Todas as situações</option>{% for value,label in statuses %}<option value="{{ value }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}{% if request.GET.run %}<input type="hidden" name="run" value="{{ request.GET.run }}">{% endif %}<label class="switch-label"><input type="checkbox"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           role="switch"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           name="email"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           value="1"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           {% if request.GET.email == '1' %}checked{% endif %}
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           data-auto-submit><span class="switch"></span> Somente com e-mail</label><button>Filtrar</button><a href="{{ request.path }}" class="muted">Limpar</a></form>
+<form method="get" class="filter-bar" id="filter-form">
+    <input type="search"
+           name="q"
+           value="{{ request.GET.q }}"
+           placeholder="Search name or city"
+           aria-label="Search name or city">
+    <select name="country" aria-label="Country">
+        <option value="">All countries</option>
+        {% for value,label in countries %}
+            <option value="{{ value }}"
+                    {% if request.GET.country == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    {% if statuses %}
+        <select name="status" aria-label="Contact status">
+            <option value="">All statuses</option>
+            {% for value,label in statuses %}
+                <option value="{{ value }}"
+                        {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    {% endif %}
+    {% if request.GET.run %}
+        <input type="hidden" name="run" value="{{ request.GET.run }}">
+    {% endif %}
+    <label class="switch-label">
+        <input type="checkbox"
+               role="switch"
+               name="email"
+               value="1"
+               {% if request.GET.email == '1' %}checked{% endif %}
+               data-auto-submit>
+        <span class="switch"></span> With email only
+    </label>
+    <button>Filter</button>
+    <a href="{{ request.path }}" class="muted">Clear</a>
+</form>

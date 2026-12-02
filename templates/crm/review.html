@@ -1,1 +1,16 @@
-{% extends "base.html" %}{% block content %}<a class="back" href="{% url 'candidates' %}">← Voltar à revisão</a><div class="eyebrow">RESULTADO #{{ candidate.pk }}</div><h1>Confira os dados da loja.</h1><p class="subtitle">Você pode corrigir ou completar os campos antes de aprovar.</p>{% include "crm/duplicate_notice.html" %}<section class="card"><form method="post" class="data-form">{% csrf_token %}{{ form.as_p }}<div class="action-bar"><span class="muted">Origem: {{ candidate.source }} · {{ candidate.external_id }}</span><button class="primary">Aprovar e cadastrar →</button></div></form></section>{% endblock %}
+{% extends "base.html" %}
+{% block content %}
+    <a class="back" href="{% url 'candidates' %}">← Back to review</a>
+    <div class="eyebrow">RESULT #{{ candidate.pk }}</div>
+    <h1>Review the store details.</h1>
+    <p class="subtitle">You can correct or complete the fields before approving.</p>
+    {% include "crm/duplicate_notice.html" %}
+    <section class="card">
+        <form method="post" class="data-form">
+            {% csrf_token %}{{ form.as_p }}<div class="action-bar">
+            <span class="muted">Source: {{ candidate.source }} · {{ candidate.external_id }}</span>
+            <button class="primary">Approve and save →</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

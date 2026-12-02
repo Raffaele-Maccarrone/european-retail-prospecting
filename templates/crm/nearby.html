@@ -1,19 +1,105 @@
-{% extends 'base.html' %}{% block content %}
-<div class="eyebrow">EXPLORAR A REGIÃO</div><h1>Mapa e proximidade</h1>
-<p class="subtitle">Veja contatos próximos ou encontre novas lojas para revisar.</p>
-<div class="map-layout"><section class="card"><h2>Seu ponto de partida</h2>
-<button type="button" id="use-location">Usar minha localização</button>
-<p id="location-status" role="status" class="muted">Clique no botão, escolha um ponto no mapa ou preencha as coordenadas. Nada é solicitado automaticamente.</p>
-<form id="nearby-form" method="post" action="{% url 'nearby_results' %}">{% csrf_token %}
-<div class="grid"><label>Latitude<input name="latitude" id="origin-lat" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input name="longitude" id="origin-lon" type="number" step="any" min="-180" max="180" required></label></div>
-<label>País<select name="country" required><option value="">Selecione o país da busca</option>{% for v,l in countries %}<option value="{{v}}">{{l}}</option>{% endfor %}</select></label>
-<label>Raio em quilômetros (1–100)<input type="number" name="radius" value="10" min="1" max="100" step="1" required></label>
-<label>O que procurar<select name="mode"><option value="saved">Lojas salvas próximas</option><option value="new">Encontrar novas lojas próximas</option></select></label>
-<p class="muted">Para buscar a província/distrito inteiro, use <a href="{% url 'search' %}">Buscar lojas por área</a>.</p>
-<div class="presets"><button type="button" class="preset selected" data-preset="religious">Religiosos</button><button type="button" class="preset" data-preset="other">Outras linhas</button><button type="button" class="preset" data-preset="all">Todo o catálogo</button></div>
-{% for v,l in categories %}<label class="category"><input type="checkbox" name="categories" value="{{v}}" {% if v in religious %}checked{% endif %}>{{l}}</label>{% endfor %}
-<label class="switch-label"><input type="checkbox" role="switch" name="email" value="1"><span class="switch"></span> Somente com e-mail</label>
-<button class="primary" id="nearby-submit">Buscar neste raio →</button>
-</form></section><section class="card map-panel"><div id="nearby-map" class="store-map" aria-label="Mapa: clique para escolher o ponto de partida"></div><p class="map-notice muted" role="status"></p><p class="muted">Ponto azul: origem. Verde: lojas salvas. Laranja: resultados pendentes. Distâncias em linha reta, não por trajeto.</p><p class="muted">Sua origem não é salva no perfil. Buscar novas lojas envia o ponto escolhido ao Geoapify; o fundo do mapa consulta os servidores de mapas.</p></section></div>
-<section class="card"><h2>Resultados próximos</h2><p id="nearby-status" role="status">Escolha um ponto e inicie a busca.</p><a id="nearby-review-link" hidden>Revisar resultados desta busca →</a><div class="table-wrap"><table><thead><tr><th>Loja</th><th>Localização</th><th>Distância</th><th>E-mail</th><th></th></tr></thead><tbody id="nearby-rows"></tbody></table></div></section>
+{% extends "base.html" %}
+{% block content %}
+    <div class="eyebrow">EXPLORE THE AREA</div>
+    <h1>Map and nearby stores</h1>
+    <p class="subtitle">View nearby contacts or discover new stores to review.</p>
+    <div class="map-layout">
+        <section class="card">
+            <h2>Your starting point</h2>
+            <button type="button" id="use-location">Use my location</button>
+            <p id="location-status" role="status" class="muted">Click the button, select a point on the map, or enter coordinates. Location access is only requested after your action.</p>
+            <form id="nearby-form" method="post" action="{% url 'nearby_results' %}">
+                {% csrf_token %}
+                <div class="grid">
+                    <label>
+                        Latitude<input name="latitude"
+                                       id="origin-lat"
+                                       type="number"
+                                       step="any"
+                                       min="-90"
+                                       max="90"
+                                       required>
+                    </label>
+                    <label>
+                        Longitude<input name="longitude"
+                                        id="origin-lon"
+                                        type="number"
+                                        step="any"
+                                        min="-180"
+                                        max="180"
+                                        required>
+                    </label>
+                </div>
+                <label>
+                    Country<select name="country" required>
+                    <option value="">Select the search country</option>
+                    {% for v,l in countries %}
+                        <option value="{{ v }}">{{ l }}</option>
+                    {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    Radius in kilometers (1–100)<input type="number"
+                                                       name="radius"
+                                                       value="10"
+                                                       min="1"
+                                                       max="100"
+                                                       step="1"
+                                                       required>
+                </label>
+                <label>
+                    Search for<select name="mode">
+                    <option value="saved">Nearby saved stores</option>
+                    <option value="new">Discover nearby stores</option>
+                    </select>
+                </label>
+                <p class="muted">To search an entire province or district, use <a href="{% url 'search' %}">Find stores by area</a>.</p>
+                <div class="presets">
+                    <button type="button" class="preset selected" data-preset="religious">Religious products</button>
+                    <button type="button" class="preset" data-preset="other">Other lines</button>
+                    <button type="button" class="preset" data-preset="all">Entire catalog</button>
+                </div>
+                {% for v,l in categories %}
+                    <label class="category">
+                    <input type="checkbox"
+                           name="categories"
+                           value="{{ v }}"
+                           {% if v in religious %}checked{% endif %}>{{ l }}</label>
+                {% endfor %}
+                <label class="switch-label">
+                    <input type="checkbox" role="switch" name="email" value="1">
+                    <span class="switch"></span> With email only
+                </label>
+                <button class="primary" id="nearby-submit">Search this radius →</button>
+            </form>
+        </section>
+        <section class="card map-panel">
+            <div id="nearby-map"
+                 class="store-map"
+                 aria-label="Map: click to choose a starting point"></div>
+            <p class="map-notice muted" role="status"></p>
+            <p class="muted">Blue: origin. Green: saved stores. Orange: pending results. Distances are straight-line estimates, not travel routes.</p>
+            <p class="muted">Your origin is not saved in your profile. Discovering stores sends the selected point to Geoapify; the map background requests tiles from map servers.</p>
+        </section>
+    </div>
+    <section class="card">
+        <h2>Nearby results</h2>
+        <p id="nearby-status" role="status">Choose a point and start searching.</p>
+        <a id="nearby-review-link" hidden>Review this search's results →</a>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Store</th>
+                        <th>Location</th>
+                        <th>Distance</th>
+                        <th>E-mail</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="nearby-rows">
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endblock %}

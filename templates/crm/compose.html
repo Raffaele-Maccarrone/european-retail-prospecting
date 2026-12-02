@@ -1,3 +1,55 @@
-{% extends "base.html" %}{% block content %}<a class="back" href="{% url 'store_detail' store.pk %}">← {{ store.name }}</a><div class="eyebrow">NOVA ABORDAGEM</div><h1>Uma mensagem para {{ store.name }}.</h1><p class="subtitle">Revise o texto antes de enviar ou copiar. Alterações aqui não modificam o modelo geral.</p><section class="card"><form method="get" class="filter-bar" id="generate-form"><label>Idioma<select name="language">{% for value,label in form.fields.language.choices %}<option value="{{ value }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                {% if form.language.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><label>Formato<select name="channel">{% for value,label in form.fields.channel.choices %}<option value="{{ value }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           {% if form.channel.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button>Gerar do texto-base</button></form><p class="muted">Gerar novamente substitui o texto editado abaixo.</p></section><section class="card"><form method="post" id="compose-form">{% csrf_token %}{{ form.non_field_errors }}{{ form.send_key }}<input type="hidden" name="language" value="{{ form.language.value }}"><input type="hidden" name="channel" value="{{ form.channel.value }}">{% if form.channel.value == "email" %}<p>{{ form.recipient.label_tag }}{{ form.recipient }}{{ form.recipient.errors }}</p><p>{{ form.subject.label_tag }}{{ form.subject }}{{ form.subject.errors }}</p>{% endif %}<p>{{ form.body.label_tag }}{{ form.body }}{{ form.body.errors }}</p>{% if form.channel.value == "email" %}<p class="check-line">{{ form.attach }}{{ form.attach.label_tag }}{{ form.attach.errors }}</p>{% if not has_catalog %}<p class="muted">Nenhum catálogo configurado. Você pode carregá-lo em Configurações.</p>{% endif %}{% endif %}<div class="action-bar"><button type="button" id="copy-message">Copiar mensagem</button>{% if form.channel.value == "email" %}<button class="primary" id="send-email">Enviar pelo Gmail →</button>{% endif %}</div><p id="copy-status" role="status" class="muted"></p></form></section>{% endblock %}
+{% extends "base.html" %}
+{% block content %}
+    <a class="back" href="{% url 'store_detail' store.pk %}">← {{ store.name }}</a>
+    <div class="eyebrow">NEW OUTREACH</div>
+    <h1>A message for {{ store.name }}.</h1>
+    <p class="subtitle">Review the text before sending or copying. Changes here do not affect the shared template.</p>
+    <section class="card">
+        <form method="get" class="filter-bar" id="generate-form">
+            <label>
+                Language<select name="language">
+                {% for value,label in form.fields.language.choices %}
+                    <option value="{{ value }}"
+                            {% if form.language.value == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+                </select>
+            </label>
+            <label>
+                Format<select name="channel">
+                {% for value,label in form.fields.channel.choices %}
+                    <option value="{{ value }}"
+                            {% if form.channel.value == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+                </select>
+            </label>
+            <button>Generate from template</button>
+        </form>
+        <p class="muted">Generating again replaces the edited text below.</p>
+    </section>
+    <section class="card">
+        <form method="post" id="compose-form">
+            {% csrf_token %}{{ form.non_field_errors }}{{ form.send_key }}<input type="hidden"
+                                                                                 name="language"
+                                                                                 value="{{ form.language.value }}">
+            <input type="hidden" name="channel" value="{{ form.channel.value }}">
+            {% if form.channel.value == "email" %}
+                <p>{{ form.recipient.label_tag }}{{ form.recipient }}{{ form.recipient.errors }}</p>
+                <p>{{ form.subject.label_tag }}{{ form.subject }}{{ form.subject.errors }}</p>
+            {% endif %}
+            <p>{{ form.body.label_tag }}{{ form.body }}{{ form.body.errors }}</p>
+            {% if form.channel.value == "email" %}
+                <p class="check-line">{{ form.attach }}{{ form.attach.label_tag }}{{ form.attach.errors }}</p>
+                {% if not has_catalog %}
+                    <p class="muted">No catalog configured. You can upload one in Settings.</p>
+                {% endif %}
+            {% endif %}
+            <div class="action-bar">
+                <button type="button" id="copy-message">Copy message</button>
+                {% if form.channel.value == "email" %}
+                    <button class="primary" id="send-email">Send via Gmail →</button>
+                {% endif %}
+            </div>
+            <p id="copy-status" role="status" class="muted"></p>
+        </form>
+    </section>
+{% endblock %}

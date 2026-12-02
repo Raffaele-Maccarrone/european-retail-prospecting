@@ -1,1 +1,11 @@
-{% extends "base.html" %}{% block content %}<section class="login card"><div class="eyebrow">SEU ESPAÇO DE PROSPECÇÃO</div><h1>Bem-vindo.</h1><p class="muted">Entre para encontrar lojas e organizar suas abordagens.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">Entrar no painel →</button></form></section>{% endblock %}
+{% extends "base.html" %}
+{% block content %}
+    <section class="login card">
+        <div class="eyebrow">YOUR PROSPECTING WORKSPACE</div>
+        <h1>Welcome.</h1>
+        <p class="muted">Sign in to find stores and organize your outreach.</p>
+        <form method="post">
+            {% csrf_token %}{{ form.as_p }}<button class="primary">Sign in →</button>
+        </form>
+    </section>
+{% endblock %}

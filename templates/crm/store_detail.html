@@ -1,2 +1,44 @@
-{% extends "base.html" %}{% block content %}<a class="back" href="{% url 'stores' %}">← Lojas salvas</a><div class="page-heading"><div><div class="eyebrow">LOJA #{{ store.pk }}</div><h1>{{ store.name }}</h1><p class="subtitle">{{ store.city }} · {{ store.get_country_display }}</p></div><a class="button primary" href="{% url 'compose' store.pk %}">Preparar mensagem →</a></div>{% include "crm/duplicate_notice.html" %}<details class="card" open><summary>Dados da loja e situação comercial</summary><form method="post" class="data-form">{% csrf_token %}{{ form.as_p }}<button class="primary">Salvar alterações</button></form></details><section class="card"><h2>Histórico de e-mails</h2><p class="muted">Mensagens copiadas para outros aplicativos não são consideradas enviadas. Atualize a situação manualmente nesses casos.</p>{% for log in logs %}<details class="history"><summary><span class="badge status-{{ log.status }}">{{ log.get_status_display }}</span> {{ log.created_at|date:'d/m/Y H:i' }} · {{ log.subject }}</summary><p>Para: {{ log.recipient }} · {{ log.get_language_display }}</p>{% if log.attachment_name %}<p>Anexo: {{ log.attachment_name }}</p>{% endif %}<pre>{{log.body}}</pre>{% if log.error %}<div class="alert warning">{{ log.error }}</div>{% endif %}{% if log.gmail_id %}<small>ID do Gmail: {{ log.gmail_id }}</small>{% endif %}</details>{% empty %}<div class="empty compact">Nenhum e-mail enviado para esta loja.</div>{% endfor %}</section>{% include 'crm/list_map.html' %}
+{% extends "base.html" %}
+{% block content %}
+    <a class="back" href="{% url 'stores' %}">← Saved stores</a>
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">STORE #{{ store.pk }}</div>
+            <h1>{{ store.name }}</h1>
+            <p class="subtitle">{{ store.city }} · {{ store.get_country_display }}</p>
+        </div>
+        <a class="button primary" href="{% url 'compose' store.pk %}">Prepare message →</a>
+    </div>
+    {% include "crm/duplicate_notice.html" %}
+    <details class="card" open>
+        <summary>Store details and contact status</summary>
+        <form method="post" class="data-form">
+            {% csrf_token %}{{ form.as_p }}<button class="primary">Save changes</button>
+        </form>
+    </details>
+    <section class="card">
+        <h2>Email history</h2>
+        <p class="muted">Messages copied to other applications are not marked as sent. Update the contact status manually in those cases.</p>
+        {% for log in logs %}
+            <details class="history">
+                <summary>
+                    <span class="badge status-{{ log.status }}">{{ log.get_status_display }}</span> {{ log.created_at|date:'d/m/Y H:i' }} · {{ log.subject }}
+                </summary>
+                <p>To: {{ log.recipient }} · {{ log.get_language_display }}</p>
+                {% if log.attachment_name %}
+                    <p>Attachment: {{ log.attachment_name }}</p>
+                {% endif %}
+                <pre>{{log.body}}</pre>
+                {% if log.error %}
+                    <div class="alert warning">{{ log.error }}</div>
+                {% endif %}
+                {% if log.gmail_id %}
+                    <small>Gmail ID: {{ log.gmail_id }}</small>
+                {% endif %}
+            </details>
+        {% empty %}
+            <div class="empty compact">No emails sent to this store.</div>
+        {% endfor %}
+    </section>
+    {% include "crm/list_map.html" %}
 {% endblock %}

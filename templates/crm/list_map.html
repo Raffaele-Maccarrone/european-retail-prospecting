@@ -1,8 +1,13 @@
 <section class="card">
-<h2>Localização das lojas</h2><p class="muted">Marcadores dos registros desta página. Clique para abrir a loja.</p>
-{% if map_missing %}<p class="badge warning">{{map_missing}} registro(s) sem coordenadas. Eles continuam na lista.</p>{% endif %}
-{{map_points|json_script:'list-map-points'}}
-<div id="list-map" class="store-map" aria-label="Mapa das lojas desta página"></div>
-<p class="map-notice muted" role="status"></p>
-<a href="{% url 'nearby' %}">Encontrar lojas perto de mim →</a>
+    <h2>Store locations</h2>
+    <p class="muted">Markers represent records on this page. Click to open a store.</p>
+    {% if map_missing %}
+        <p class="badge warning">{{ map_missing }} record(s) without coordinates. They remain in the list.</p>
+    {% endif %}
+    {{ map_points|json_script:'list-map-points' }}
+    <div id="list-map"
+         class="store-map"
+         aria-label="Map of stores on this page"></div>
+    <p class="map-notice muted" role="status"></p>
+    <a href="{% url 'nearby' %}">Find stores near me →</a>
 </section>
