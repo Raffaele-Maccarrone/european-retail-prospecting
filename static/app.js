@@ -15,11 +15,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const text = document.getElementById('id_body');
         try {
             await navigator.clipboard.writeText(text.value);
-            document.getElementById('copy-status').textContent = 'Mensagem copiada. Após enviar fora do programa, marque a loja como Contatada.';
+            document.getElementById('copy-status').textContent = 'Message copied. After sending outside the application, mark the store as Contacted.';
         } catch {
             text.focus();
             text.select();
-            document.getElementById('copy-status').textContent = 'Texto selecionado. Pressione Ctrl+C para copiar.';
+            document.getElementById('copy-status').textContent = 'Text selected. Press Ctrl+C to copy.';
         }
     });
     const compose = document.getElementById('compose-form');
@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const btn = document.getElementById('send-email');
         if (btn) {
             btn.disabled = true;
-            btn.textContent = 'Enviando…';
+            btn.textContent = 'Sending…';
         }
     });
 });
