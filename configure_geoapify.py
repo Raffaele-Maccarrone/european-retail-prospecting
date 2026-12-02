@@ -10,12 +10,12 @@ from dotenv import set_key
 if __name__ == "__main__":
     path = Path(__file__).resolve().parent / ".env"
     if not path.is_file():
-        raise SystemExit("Execute instalar.sh primeiro para criar o .env.")
-    key = getpass("Cole a chave Geoapify (entrada oculta): ").strip()
+        raise SystemExit("Run install.sh first to create .env.")
+    key = getpass("Paste your Geoapify key (hidden input): ").strip()
     if not key or not key.isascii() or not key.isalnum():
         raise SystemExit(
-            "Chave inválida. Copie apenas a chave, sem URL ou espaços. Nenhuma alteração feita."
+            "Invalid key. Paste only the key, without a URL or spaces. No changes were made."
         )
     set_key(str(path), "GEOAPIFY_API_KEY", key, quote_mode="always")
     os.chmod(path, 0o600)
-    print("Chave salva. Reinicie o programa com bash iniciar.sh.")
+    print("Key saved. Restart the application with bash start.sh.")

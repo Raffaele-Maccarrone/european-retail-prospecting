@@ -7,4 +7,4 @@ python3 -m venv .venv
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py seed_templates
 .venv/bin/python manage.py createsuperuser
-printf '\nInstalação concluída. Execute: bash iniciar.sh\n'
+printf '\nInstallation complete. Run: bash start.sh\n'
