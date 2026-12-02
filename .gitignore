@@ -1,0 +1,11 @@
+.venv/
+.env
+.private/
+media/
+*.sqlite3
+__pycache__/
+.pytest_cache/
+staticfiles/
+.idea/
+
+.ruff_cache/
