@@ -10,7 +10,7 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "")
 if not SECRET_KEY:
     from django.core.exceptions import ImproperlyConfigured
 
-    raise ImproperlyConfigured("Execute python setup_local.py para criar a chave local.")
+    raise ImproperlyConfigured("Run python setup_local.py to create the local secret key.")
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 INSTALLED_APPS = [
@@ -60,7 +60,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
-LANGUAGE_CODE = "pt-br"
+LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Europe/Rome"
 USE_TZ = True
 STATIC_URL = "/static/"
