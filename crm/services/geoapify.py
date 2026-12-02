@@ -27,22 +27,22 @@ CATEGORY_MAP = {
     "baby": "commercial.baby_goods",
 }
 RELIGIOUS_NOTICE = (
-    "As categorias religiosas usam indícios no nome e nos dados disponíveis da loja. "
-    "A Geoapify não oferece uma categoria específica de comércio religioso; "
-    "pode haver lojas não identificadas. Igrejas não são incluídas como lojas."
+    "Religious categories use clues in the store name and available data. "
+    "Geoapify has no dedicated religious retail category; "
+    "some stores may be missed. Churches are not included as stores."
 )
 
 
 def country_valid(country):
     if country not in Store.Country.values:
-        raise SearchError("País inválido.")
+        raise SearchError("Invalid country.")
 
 
 @sensitive_variables("key", "params", "response")
 def query(path, params, ttl=3600):
     key = settings.GEOAPIFY_API_KEY.strip()
     if not key:
-        raise SearchError("Configure GEOAPIFY_API_KEY no arquivo .env e reinicie o programa.")
+        raise SearchError("Set GEOAPIFY_API_KEY in .env and restart the application.")
     digest = hashlib.sha256((key + path + json.dumps(params, sort_keys=True)).encode()).hexdigest()
     cache_key = "geoapify:v1:" + digest
     if ttl:
@@ -52,9 +52,9 @@ def query(path, params, ttl=3600):
     try:
         response = requests.get(BASE + path, params={**params, "apiKey": key}, timeout=(10, 30))
         errors = {
-            401: "Chave Geoapify inválida. Confira GEOAPIFY_API_KEY no .env.",
-            403: "Geoapify recusou o acesso. Confira as permissões e restrições da chave.",
-            429: "Limite da Geoapify atingido. Aguarde a renovação da cota antes de tentar novamente.",
+            401: "Invalid Geoapify key. Check GEOAPIFY_API_KEY in .env.",
+            403: "Geoapify denied access. Check the key permissions and restrictions.",
+            429: "Geoapify quota reached. Wait for the quota to reset before retrying.",
         }
         if response.status_code in errors:
             raise SearchError(errors[response.status_code])
@@ -64,15 +64,13 @@ def query(path, params, ttl=3600):
         if not isinstance(features, list) or any(
             not isinstance(f, dict) or not isinstance(f.get("properties"), dict) for f in features
         ):
-            raise SearchError("Resposta inválida da Geoapify. Tente novamente mais tarde.")
+            raise SearchError("Invalid Geoapify response. Try again later.")
     except requests.Timeout:
-        raise SearchError(
-            "A Geoapify demorou para responder. Tente uma área menor ou tente novamente."
-        ) from None
+        raise SearchError("Geoapify timed out. Try a smaller area or retry later.") from None
     except (requests.RequestException, ValueError):
         # Never expose a requests exception: its URL can contain the API key.
         raise SearchError(
-            "Não foi possível consultar a Geoapify. Verifique a conexão e tente novamente."
+            "Could not reach Geoapify. Check your connection and try again."
         ) from None
     if ttl:
         cache.set(cache_key, features, ttl)
@@ -87,7 +85,7 @@ def boundary_item(feature):
     p = feature["properties"]
     return {
         "id": p.get("place_id", ""),
-        "name": p.get("name") or p.get("city") or p.get("county") or p.get("state") or "Sem nome",
+        "name": p.get("name") or p.get("city") or p.get("county") or p.get("state") or "Unnamed",
         "geometry": feature.get("geometry"),
     }
 
@@ -106,7 +104,7 @@ def country_boundary(country):
         604800,
     )
     if not features or not features[0]["properties"].get("place_id"):
-        raise SearchError("Não foi possível localizar os limites deste país na Geoapify.")
+        raise SearchError("Could not find this country's boundaries in Geoapify.")
     place_id = features[0]["properties"]["place_id"]
     boundaries = query(
         "v1/boundaries/part-of",
@@ -125,7 +123,7 @@ def country_boundary(country):
             and p.get("country_code", country).upper() == country
         ):
             return boundary_item(f)
-    raise SearchError("O contorno do país não está disponível na Geoapify.")
+    raise SearchError("The country boundary is not available from Geoapify.")
 
 
 def countries():
@@ -177,20 +175,20 @@ def regions(country):
 def cities(country, region_id):
     country_valid(country)
     if region_id not in {r["id"] for r in regions(country)}:
-        raise SearchError("Área não pertence ao país selecionado.")
+        raise SearchError("This area does not belong to the selected country.")
     return subdivisions(region_id, country, {"7"} if country == "PT" else {"8"})
 
 
 def selected_area(country, region_id, city_id=""):
     regions_by_id = {r["id"]: r for r in regions(country)}
     if region_id not in regions_by_id:
-        raise SearchError("Selecione uma província, distrito ou departamento válido.")
+        raise SearchError("Select a valid province, district, or department.")
     region = regions_by_id[region_id]
     city = None
     if city_id:
         city = next((c for c in cities(country, region_id) if c["id"] == city_id), None)
         if city is None:
-            raise SearchError("Cidade inválida para esta área.")
+            raise SearchError("Invalid city for this area.")
     return region, city
 
 
@@ -259,9 +257,7 @@ def identity(p):
         return "osm", f"{kind}/{osm_id}"
     if p.get("place_id"):
         return "geoapify", hashlib.sha256(p["place_id"].encode()).hexdigest()
-    raise SearchError(
-        "A Geoapify retornou uma loja sem identificador. Nenhum resultado foi importado."
-    )
+    raise SearchError("Geoapify returned a store without an identifier. No results were imported.")
 
 
 def parse(feature, country, region, city):
@@ -269,7 +265,7 @@ def parse(feature, country, region, city):
     raw = raw_of(p)
     contact = p.get("contact") or {}
     data = {
-        "name": p.get("name") or raw.get("name") or raw.get("brand") or "Loja sem nome na fonte",
+        "name": p.get("name") or raw.get("name") or raw.get("brand") or "Unnamed store in source",
         "country": country,
         "region": region,
         "city": p.get("city") or p.get("town") or p.get("village") or raw.get("addr:city") or city,
@@ -332,7 +328,7 @@ def parse(feature, country, region, city):
 def search_places(country, categories, spatial_filter, bias=None, nearby=False):
     country_valid(country)
     if not categories or set(categories) - set(CATEGORIES):
-        raise SearchError("Selecione categorias válidas.")
+        raise SearchError("Select valid categories.")
     api_categories = set(CATEGORY_MAP[c] for c in categories)
     if "commercial" in api_categories:
         api_categories = {"commercial"}
@@ -365,7 +361,7 @@ def search_places(country, categories, spatial_filter, bias=None, nearby=False):
             break
         if page == cap - 1 or time.monotonic() - started > 90:
             warnings.append(
-                "Busca parcial: limite de páginas ou tempo atingido. Refine por município ou reduza o raio; podem existir outras lojas na área."
+                "Partial search: page or time limit reached. Choose a municipality or reduce the radius; there may be more stores in this area."
             )
             break
     return list(found.values()), " ".join(warnings)
@@ -438,4 +434,4 @@ def discover_nearby(country, latitude, longitude, radius, categories):
             and distance_km(lat, lon, p["latitude"], p["longitude"]) <= radius
         ):
             filtered.append(f)
-    return import_results(filtered, country, "Busca por proximidade", "", "", categories, warning)
+    return import_results(filtered, country, "Nearby search", "", "", categories, warning)

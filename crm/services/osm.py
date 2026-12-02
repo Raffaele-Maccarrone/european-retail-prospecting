@@ -13,12 +13,12 @@ from crm.models import Candidate, SearchRun, Store
 from crm.services.geo import coordinates, distance_km, validate_origin
 
 CATEGORIES = {
-    "religion": "Artigos religiosos",
-    "religious_books": "Livrarias religiosas",
-    "religious_gifts": "Lembranças religiosas / santuários",
-    "toys": "Brinquedos e pelúcias",
-    "gifts": "Presentes e lembranças",
-    "baby": "Produtos para bebês",
+    "religion": "Religious goods",
+    "religious_books": "Religious bookstores",
+    "religious_gifts": "Religious gifts / shrine shops",
+    "toys": "Toys and plush products",
+    "gifts": "Gifts and souvenirs",
+    "baby": "Baby products",
 }
 RELIGIOUS = ["religion", "religious_books", "religious_gifts", "toys", "gifts"]
 OTHER = ["toys", "gifts", "baby"]
@@ -48,7 +48,7 @@ def query(text, ttl=3600):
     if cached is not None:
         return cached
     if not cache.add("osm-busy", True, timeout=115):
-        raise SearchError("Já existe uma consulta em andamento. Aguarde e tente novamente.")
+        raise SearchError("A query is already in progress. Please wait and try again.")
     try:
         response = requests.post(
             settings.OVERPASS_URL,
@@ -60,16 +60,16 @@ def query(text, ttl=3600):
         result = response.json()
         if result.get("remark"):
             raise SearchError(
-                "O OpenStreetMap interrompeu a consulta. Tente novamente mais tarde ou escolha uma cidade menor."
+                "OpenStreetMap interrupted the query. Try again later or choose a smaller city."
             )
         elements = result.get("elements")
         if not isinstance(elements, list):
-            raise SearchError("Resposta inválida da fonte de dados.")
+            raise SearchError("Invalid data source response.")
         cache.set(key, elements, ttl)
         return elements
     except (requests.RequestException, ValueError) as exc:
         raise SearchError(
-            "Não foi possível consultar o OpenStreetMap. Verifique a conexão ou tente novamente mais tarde."
+            "Could not reach OpenStreetMap. Check your connection or try again later."
         ) from exc
     finally:
         cache.delete("osm-busy")
@@ -77,7 +77,7 @@ def query(text, ttl=3600):
 
 def regions(country):
     if country not in Store.Country.values:
-        raise SearchError("País inválido.")
+        raise SearchError("Invalid country.")
     # Autonomous Portuguese regions are included alongside mainland districts.
     extra = (
         'rel(area.c)["boundary"="administrative"]["admin_level"="4"];' if country == "PT" else ""
@@ -85,7 +85,7 @@ def regions(country):
     text = f'[out:json][timeout:90];area["ISO3166-1"="{country}"]["admin_level"="2"]->.c;(rel(area.c)["boundary"="administrative"]["admin_level"="6"];{extra});out tags;'
     return sorted(
         [
-            {"id": e["id"], "name": e.get("tags", {}).get("name", "Sem nome")}
+            {"id": e["id"], "name": e.get("tags", {}).get("name", "Unnamed")}
             for e in query(text, 86400)
         ],
         key=lambda x: x["name"],
@@ -95,12 +95,12 @@ def regions(country):
 def cities(country, region_id):
     allowed = {x["id"] for x in regions(country)}
     if region_id not in allowed:
-        raise SearchError("Área não pertence ao país selecionado.")
+        raise SearchError("This area does not belong to the selected country.")
     level = 7 if country == "PT" else 8
     text = f'[out:json][timeout:90];area({3600000000 + region_id})->.a;rel(area.a)["boundary"="administrative"]["admin_level"="{level}"];out tags;'
     return sorted(
         [
-            {"id": e["id"], "name": e.get("tags", {}).get("name", "Sem nome")}
+            {"id": e["id"], "name": e.get("tags", {}).get("name", "Unnamed")}
             for e in query(text, 86400)
         ],
         key=lambda x: x["name"],
@@ -153,7 +153,7 @@ def clean_url(value):
 def parse(e, country, region, city):
     t = e.get("tags", {})
     data = {
-        "name": t.get("name") or t.get("brand") or "Loja sem nome no OSM",
+        "name": t.get("name") or t.get("brand") or "Unnamed OSM store",
         "country": country,
         "region": region,
         "city": t.get("addr:city") or t.get("addr:town") or t.get("addr:village") or city,
@@ -182,15 +182,15 @@ def parse(e, country, region, city):
 
 def discover(country, region_id, city_id, categories):
     if not categories or set(categories) - set(CATEGORIES):
-        raise SearchError("Selecione categorias válidas.")
+        raise SearchError("Select valid categories.")
     rs = {r["id"]: r["name"] for r in regions(country)}
     if region_id not in rs:
-        raise SearchError("Área inválida.")
+        raise SearchError("Invalid area.")
     city = ""
     if city_id:
         cs = {c["id"]: c["name"] for c in cities(country, region_id)}
         if city_id not in cs:
-            raise SearchError("Cidade inválida para esta área.")
+            raise SearchError("Invalid city for this area.")
         city = cs[city_id]
     area = 3600000000 + (city_id or region_id)
     selectors = "".join(f"nwr(area.a){s};" for category in categories for s in SELECTORS[category])
@@ -236,7 +236,7 @@ def discover_nearby(country, latitude, longitude, radius, categories):
     except ValueError as exc:
         raise SearchError(str(exc)) from exc
     if country not in Store.Country.values or not categories or set(categories) - set(CATEGORIES):
-        raise SearchError("Selecione um país e categorias válidos.")
+        raise SearchError("Select a valid country and categories.")
     selectors = "".join(
         f"nwr(area.c)(around:{radius * 1000:.0f},{latitude:.7f},{longitude:.7f}){s};"
         for category in categories
@@ -251,4 +251,4 @@ def discover_nearby(country, latitude, longitude, radius, categories):
         if lat is not None and distance_km(latitude, longitude, lat, lon) <= radius:
             filtered.append(e)
     # Origin is deliberately not persisted in SearchRun or any user profile.
-    return import_results(filtered, country, "Busca por proximidade", "", 0, categories)
+    return import_results(filtered, country, "Nearby search", "", 0, categories)

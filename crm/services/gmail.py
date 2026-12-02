@@ -33,13 +33,13 @@ def save_credentials(credentials):
 
 def get_credentials():
     if not token_path().exists():
-        raise GmailError("Conecte o Gmail na tela Configurações.")
+        raise GmailError("Connect Gmail in Settings.")
     credentials = Credentials.from_authorized_user_file(str(token_path()), SCOPES)
     if credentials.expired and credentials.refresh_token:
         credentials.refresh(Request())
         save_credentials(credentials)
     if not credentials.valid:
-        raise GmailError("Reconecte o Gmail na tela Configurações.")
+        raise GmailError("Reconnect Gmail in Settings.")
     return credentials
 
 
@@ -83,13 +83,11 @@ def send_once(store, token, recipient, subject, body, language, attachment=None)
         log.error = str(exc)
     except HttpError as exc:
         log.status = "failed" if 400 <= exc.resp.status < 500 else "uncertain"
-        log.error = (
-            f"Gmail retornou HTTP {exc.resp.status}. Confira sua conta antes de tentar novamente."
-        )
+        log.error = f"Gmail returned HTTP {exc.resp.status}. Check your account before retrying."
     except Exception:
         # A timeout may happen after Gmail accepted the message. Never auto-retry.
         log.status = "uncertain"
-        log.error = "Não foi possível confirmar o envio. Confira a pasta Enviados do Gmail antes de tentar novamente."
+        log.error = "Delivery could not be confirmed. Check your Gmail Sent folder before retrying."
     else:
         log.status = "sent"
         log.gmail_id = gmail_id

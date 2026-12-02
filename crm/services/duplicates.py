@@ -24,13 +24,13 @@ def reasons(a, b):
         return []
     matches = []
     if normalized(a.get("name")) and normalized(a.get("name")) == normalized(b.get("name")):
-        matches.append("mesmo nome")
+        matches.append("same name")
     if site(a.get("website")) and site(a.get("website")) == site(b.get("website")):
-        matches.append("mesmo site")
+        matches.append("same website")
     if normalized(a.get("contact_email")) and normalized(a.get("contact_email")) == normalized(
         b.get("contact_email")
     ):
-        matches.append("mesmo e-mail")
+        matches.append("same email")
     return matches
 
 
@@ -49,6 +49,6 @@ def matches(data, exclude_candidate=None, exclude_store=None):
         why = reasons(data, c.data)
         if why:
             result.append(
-                {"label": f"{c.data.get('name')} · pendente #{c.pk}", "reason": ", ".join(why)}
+                {"label": f"{c.data.get('name')} · pending #{c.pk}", "reason": ", ".join(why)}
             )
     return result

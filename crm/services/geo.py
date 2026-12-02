@@ -23,13 +23,13 @@ def coordinates(data):
 def validate_origin(lat, lon, radius):
     lat, lon = coordinates({"lat": lat, "lon": lon})
     if lat is None:
-        raise ValueError("Selecione um ponto válido no mapa ou use sua localização.")
+        raise ValueError("Select a valid point on the map or use your location.")
     try:
         radius = float(radius)
     except (ValueError, TypeError):
-        raise ValueError("Informe um raio de 1 a 100 km.")
+        raise ValueError("Enter a radius between 1 and 100 km.")
     if not math.isfinite(radius) or not 1 <= radius <= 100:
-        raise ValueError("Informe um raio de 1 a 100 km.")
+        raise ValueError("Enter a radius between 1 and 100 km.")
     return lat, lon, radius
 
 

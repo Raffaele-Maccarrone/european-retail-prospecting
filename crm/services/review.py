@@ -13,12 +13,12 @@ class ReviewError(Exception):
 def approve(candidate_id, data, confirm_duplicate=False):
     candidate = Candidate.objects.select_for_update().get(pk=candidate_id)
     if candidate.state != "pending":
-        raise ReviewError("Este resultado já foi revisado.")
+        raise ReviewError("This result has already been reviewed.")
     if Store.objects.filter(source=candidate.source, external_id=candidate.external_id).exists():
-        raise ReviewError("Esta origem e identificador já estão cadastrados.")
+        raise ReviewError("This source and external ID are already registered.")
     if matches(data, exclude_candidate=candidate.pk) and not confirm_duplicate:
         raise ReviewError(
-            "Confira as possíveis duplicatas e confirme que deseja cadastrar uma loja separada."
+            "Review the potential duplicates and confirm you want to save a separate store."
         )
     data = dict(data)
     for field in ("latitude", "longitude"):

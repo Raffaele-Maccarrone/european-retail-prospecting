@@ -14,7 +14,7 @@ VARIABLES = {"store_name", "city", "sender_name", "company", "signature"}
 def validate_placeholders(text):
     unknown = set(re.findall(r"\{\{\s*(\w+)\s*\}\}", text)) - VARIABLES
     if unknown:
-        raise ValueError("Campos desconhecidos: " + ", ".join(sorted(unknown)))
+        raise ValueError("Unknown placeholders: " + ", ".join(sorted(unknown)))
 
 
 class TemplateProvider:
