@@ -31,7 +31,7 @@ def staff(view):
     @wraps(view)
     def wrapped(request, *args, **kwargs):
         if not request.user.is_staff:
-            return HttpResponseForbidden("Acesso restrito ao usuário local autorizado.")
+            return HttpResponseForbidden("Access is restricted to the authorized local user.")
         return view(request, *args, **kwargs)
 
     return wrapped
@@ -58,7 +58,7 @@ def search(request):
                 messages.warning(request, run.warning)
             messages.success(
                 request,
-                f"Busca concluída: {run.count} resultados da fonte. Aprovados e descartados não voltam à fila.",
+                f"Search complete: {run.count} results from the provider. Approved and discarded records stay out of the review queue.",
             )
             return redirect(reverse("candidates") + f"?run={run.pk}")
     return render(
@@ -136,10 +136,10 @@ def candidate_action(request, pk):
     action = request.POST.get("action")
     if action == "discard" and candidate.state == "pending":
         Candidate.objects.filter(pk=pk, state="pending").update(state="discarded")
-        messages.success(request, "Resultado descartado.")
+        messages.success(request, "Result discarded.")
     elif action == "restore" and candidate.state == "discarded":
         Candidate.objects.filter(pk=pk, state="discarded").update(state="pending")
-        messages.success(request, "Resultado recuperado para revisão.")
+        messages.success(request, "Result restored for review.")
     return redirect("discarded" if action == "restore" else "candidates")
 
 
@@ -159,10 +159,10 @@ def review(request, pk):
                 None,
                 str(exc)
                 if isinstance(exc, ReviewError)
-                else "Esta loja já foi cadastrada pela mesma origem.",
+                else "This store has already been saved from the same source.",
             )
         else:
-            messages.success(request, "Loja aprovada e cadastrada.")
+            messages.success(request, "Store approved and saved.")
             return redirect("store_detail", pk=store.pk)
     return render(
         request, "crm/review.html", {"form": form, "candidate": candidate, "duplicates": found}
@@ -209,7 +209,7 @@ def store_detail(request, pk):
     form = StoreForm(request.POST or None, instance=store)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Dados atualizados.")
+        messages.success(request, "Details updated.")
         return redirect("store_detail", pk=pk)
     return render(
         request,
@@ -235,21 +235,21 @@ def store_detail(request, pk):
 def export(request):
     wb = Workbook()
     ws = wb.active
-    ws.title = "Lojas"
+    ws.title = "Stores"
     ws.append(
         [
-            "Nome",
-            "País",
-            "Área",
-            "Cidade",
-            "Endereço",
-            "Código postal",
-            "Site",
+            "Name",
+            "Country",
+            "Area",
+            "City",
+            "Address",
+            "Postal code",
+            "Website",
             "E-mail",
-            "Telefone",
-            "Categorias",
-            "Situação",
-            "Origem",
+            "Phone",
+            "Categories",
+            "Status",
+            "Source",
             "ID externo",
         ]
     )
@@ -282,14 +282,14 @@ def export(request):
         ws.column_dimensions[col[0].column_letter].width = min(
             55, max(16, max(len(str(c.value or "")) for c in col) + 2)
         )
-    source = wb.create_sheet("Fonte")
-    source.append(["API de busca", "Geoapify · https://www.geoapify.com/"])
-    source.append(["Dados de origem", "OpenStreetMap contributors · ODbL"])
-    source.append(["Licença", "https://www.openstreetmap.org/copyright"])
+    source = wb.create_sheet("Source")
+    source.append(["Search API", "Geoapify · https://www.geoapify.com/"])
+    source.append(["Source data", "OpenStreetMap contributors · ODbL"])
+    source.append(["License", "https://www.openstreetmap.org/copyright"])
     buffer = io.BytesIO()
     wb.save(buffer)
     buffer.seek(0)
-    return FileResponse(buffer, as_attachment=True, filename="lojas-prospeccao.xlsx")
+    return FileResponse(buffer, as_attachment=True, filename="retail-prospects.xlsx")
 
 
 @staff
@@ -298,7 +298,7 @@ def templates(request, pk=None):
     form = TemplateForm(request.POST or None, instance=item) if item else None
     if item and request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Texto-base salvo para as próximas mensagens.")
+        messages.success(request, "Template saved for future messages.")
         return redirect("templates")
     return render(
         request,
@@ -313,7 +313,7 @@ def configuration(request):
     form = ConfigForm(request.POST or None, request.FILES or None, instance=cfg)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Configurações salvas.")
+        messages.success(request, "Settings saved.")
         return redirect("configuration")
     return render(
         request,
@@ -331,7 +331,7 @@ def configuration(request):
 def catalog(request):
     cfg = config()
     if not cfg.catalog:
-        return HttpResponse("Nenhum catálogo configurado.", status=404)
+        return HttpResponse("No catalog configured.", status=404)
     return FileResponse(
         cfg.catalog.open("rb"),
         content_type="application/pdf",
@@ -347,7 +347,7 @@ def gmail_connect(request):
     if not path.exists():
         messages.error(
             request,
-            "Coloque o arquivo OAuth do Google em .private/gmail_client.json. Consulte o guia de instalação.",
+            "Place your Google OAuth file at .private/gmail_client.json. See the setup guide.",
         )
         return redirect("configuration")
     # Callback host is fixed, not derived from an untrusted request Host header.
@@ -362,7 +362,7 @@ def gmail_connect(request):
     except (ValueError, KeyError, OSError):
         messages.error(
             request,
-            "Arquivo de credenciais inválido. Baixe o JSON OAuth de aplicativo para computador no Google Cloud.",
+            "Invalid credentials file. Download the Desktop app OAuth JSON from Google Cloud.",
         )
         return redirect("configuration")
     request.session["oauth_started"] = time.time()
@@ -382,9 +382,9 @@ def gmail_callback(request):
         or time.time() - started > 600
         or not secrets.compare_digest(state, request.GET.get("state", ""))
     ):
-        return HttpResponse("Autorização inválida. Inicie a conexão novamente.", status=400)
+        return HttpResponse("Invalid authorization. Start the connection again.", status=400)
     if request.GET.get("error") or not request.GET.get("code"):
-        messages.error(request, "Autorização do Gmail cancelada.")
+        messages.error(request, "Gmail authorization canceled.")
         return redirect("configuration")
     try:
         flow = Flow.from_client_secrets_file(
@@ -396,11 +396,9 @@ def gmail_callback(request):
         flow.fetch_token(code=request.GET["code"])
         gmail.save_credentials(flow.credentials)
     except Exception:
-        messages.error(
-            request, "Não foi possível conectar o Gmail. Confira as credenciais e tente novamente."
-        )
+        messages.error(request, "Could not connect Gmail. Check your credentials and try again.")
     else:
-        messages.success(request, "Gmail conectado para envio.")
+        messages.success(request, "Gmail connected for sending.")
     return redirect("configuration")
 
 
@@ -410,7 +408,7 @@ def gmail_disconnect(request):
     gmail.token_path().unlink(missing_ok=True)
     messages.success(
         request,
-        "A conexão local foi removida. Você também pode revogar o acesso nas permissões da sua conta Google.",
+        "The local connection was removed. You can also revoke access in your Google account permissions.",
     )
     return redirect("configuration")
 
@@ -429,27 +427,27 @@ def compose(request, pk):
         if form.is_valid():
             data = form.cleaned_data
             if data["channel"] != "email":
-                form.add_error(None, "Use Copiar mensagem para enviar fora do programa.")
+                form.add_error(None, "Use Copy message to send outside the application.")
             else:
                 try:
                     intent = signing.loads(data["send_key"], salt="email", max_age=86400)
                     if intent["store"] != store.pk:
                         raise signing.BadSignature()
                 except (signing.BadSignature, KeyError):
-                    form.add_error(None, "Formulário expirado. Abra uma nova mensagem.")
+                    form.add_error(None, "This form has expired. Open a new message.")
                 else:
                     attachment = None
                     cfg = config()
                     if data["attach"]:
                         if not cfg.catalog:
-                            form.add_error("attach", "Carregue um catálogo nas Configurações.")
+                            form.add_error("attach", "Upload a catalog in Settings.")
                         else:
                             try:
                                 with cfg.catalog.open("rb") as f:
                                     attachment = (Path(cfg.catalog.name).name, f.read())
                             except OSError:
                                 form.add_error(
-                                    "attach", "Catálogo indisponível. Carregue o arquivo novamente."
+                                    "attach", "Catalog unavailable. Upload the file again."
                                 )
                     if not form.errors:
                         log = gmail.send_once(
@@ -462,21 +460,19 @@ def compose(request, pk):
                             attachment,
                         )
                         if log.status == "sent":
-                            messages.success(request, "E-mail enviado. O histórico foi atualizado.")
+                            messages.success(request, "Email sent. History updated.")
                         else:
                             messages.error(
                                 request,
                                 log.error
-                                or "Envio já iniciado; confira o histórico e a pasta Enviados antes de tentar novamente.",
+                                or "Sending has already started; check history and your Sent folder before retrying.",
                             )
                         return redirect("store_detail", pk=pk)
     else:
         try:
             generated = messaging.generate(store, language, channel)
         except MessageTemplate.DoesNotExist:
-            messages.error(
-                request, "Execute python manage.py seed_templates para criar os modelos."
-            )
+            messages.error(request, "Run python manage.py seed_templates to create the templates.")
             return redirect("templates")
         form = ComposeForm(
             initial={
@@ -524,7 +520,7 @@ def nearby_results(request):
             or set(categories) - set(geoapify.CATEGORIES)
             or mode not in ["saved", "new"]
         ):
-            raise ValueError("Selecione país, categorias e modo de busca válidos.")
+            raise ValueError("Select a valid country, categories, and search mode.")
         email_only = request.POST.get("email") == "1"
         missing = 0
         run = None
