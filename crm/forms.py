@@ -7,7 +7,7 @@ from crm.services.messaging import validate_placeholders
 
 class StoreForm(forms.ModelForm):
     categories = forms.MultipleChoiceField(
-        label="Categorias",
+        label="Categories",
         choices=list(CATEGORIES.items()),
         widget=forms.CheckboxSelectMultiple,
         required=False,
@@ -32,13 +32,13 @@ class StoreForm(forms.ModelForm):
     def clean_website(self):
         value = self.cleaned_data["website"]
         if value and not value.startswith(("https://", "http://")):
-            raise forms.ValidationError("Use um site HTTP ou HTTPS.")
+            raise forms.ValidationError("Use an HTTP or HTTPS website URL.")
         return value
 
 
 class ReviewForm(StoreForm):
     confirm_duplicate = forms.BooleanField(
-        label="Revisei as possíveis duplicatas e quero cadastrar esta loja separadamente.",
+        label="I reviewed the potential duplicates and want to save this store separately.",
         required=False,
     )
 
@@ -71,31 +71,32 @@ class ConfigForm(forms.ModelForm):
         file = self.cleaned_data.get("catalog")
         if file and hasattr(file, "content_type"):
             if file.size > 10 * 1024 * 1024:
-                raise forms.ValidationError("O PDF deve ter até 10 MB.")
+                raise forms.ValidationError("The PDF must be no larger than 10 MB.")
             if not file.name.lower().endswith(".pdf") or file.read(5) != b"%PDF-":
-                raise forms.ValidationError("Selecione um arquivo PDF válido.")
+                raise forms.ValidationError("Select a valid PDF file.")
             file.seek(0)
         return file
 
 
 class ComposeForm(forms.Form):
-    language = forms.ChoiceField(label="Idioma", choices=LANGUAGES)
+    language = forms.ChoiceField(label="Language", choices=LANGUAGES)
     channel = forms.ChoiceField(
-        label="Canal", choices=[("email", "E-mail pelo Gmail"), ("copy", "Copiar para outro canal")]
+        label="Channel",
+        choices=[("email", "Email via Gmail"), ("copy", "Copy for another channel")],
     )
-    recipient = forms.EmailField(label="Destinatário", required=False)
-    subject = forms.CharField(label="Assunto", max_length=250, required=False)
-    body = forms.CharField(label="Mensagem", widget=forms.Textarea(attrs={"rows": 15}))
-    attach = forms.BooleanField(label="Anexar catálogo padrão", required=False)
+    recipient = forms.EmailField(label="Recipient", required=False)
+    subject = forms.CharField(label="Subject", max_length=250, required=False)
+    body = forms.CharField(label="Message", widget=forms.Textarea(attrs={"rows": 15}))
+    attach = forms.BooleanField(label="Attach default catalog", required=False)
     send_key = forms.CharField(widget=forms.HiddenInput)
 
     def clean(self):
         data = super().clean()
         if data.get("channel") == "email":
             if not data.get("recipient"):
-                self.add_error("recipient", "Informe o e-mail do destinatário.")
+                self.add_error("recipient", "Enter the recipient's email address.")
             if not data.get("subject"):
-                self.add_error("subject", "Informe o assunto.")
+                self.add_error("subject", "Enter a subject.")
         if "\n" in data.get("subject", "") or "\r" in data.get("subject", ""):
-            self.add_error("subject", "O assunto deve ter uma única linha.")
+            self.add_error("subject", "The subject must be a single line.")
         return data
